@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ananda WebSocket Test Client</title>
+    <style>body { font-family: sans-serif; padding: 20px; }</style>
+</head>
+<body>
+    <h1>Ananda WebSocket Tester</h1>
+    <p>Session ID: <strong>test-session</strong></p>
+    <button onclick="sendEvent()">Send Trigger Event (Shaktipat)</button>
+    <button onclick="sendStateUpdate()">Send State Update (Change Env)</button>
+    <button onclick="addAsset()">Add Asset (Lotus)</button>
+    <button onclick="removeAsset()">Remove Asset</button>
+    <h3>Messages:</h3>
+    <ul id="messages"></ul>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8000/ws/session/test-session");
+        ws.onmessage = function(event) {
+            const messages = document.getElementById('messages');
+            const message = document.createElement('li');
+            message.textContent = "Received: " + event.data;
+            messages.appendChild(message);
+        };
+        function sendEvent() { ws.send(JSON.stringify({ trigger_animation: "shaktipat" })); }
+        function sendStateUpdate() { ws.send(JSON.stringify({ environment: "cosmic_forest", blendshape: "joyful" })); }
+        
+        let lastAssetId = null;
+        
+        function addAsset() {
+            lastAssetId = "lotus_" + Date.now();
+            const newAsset = {
+                id: lastAssetId,
+                type: "lotus_flower",
+                category: "light",
+                position: {x: 0, y: 1, z: 0},
+                scale: {x: 1, y: 1, z: 1}
+            };
+            ws.send(JSON.stringify({ action: "add_asset", asset: newAsset }));
+        }
+        
+        function removeAsset() {
+            if (lastAssetId) {
+                ws.send(JSON.stringify({ action: "remove_asset", asset_id: lastAssetId }));
+                lastAssetId = null;
+            } else {
+                alert("Please add an asset first!");
+            }
+        }
+    </script>
+</body>
+</html>
